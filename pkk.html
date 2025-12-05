@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Produk Kreatif dan Kewirausahaan</title>
+    <style>
+        /* --- CSS DESIGN --- */
+        :root {
+            --primary-color: #2563eb;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --accent-color: #dbeafe;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 { font-size: 1.8rem; margin-bottom: 10px; }
+        p.subtitle { opacity: 0.9; font-size: 0.9rem; }
+
+        /* Card Soal */
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-left: 5px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #111827;
+        }
+
+        .question-image {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 15px 0;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        /* Opsi Jawaban */
+        .options { display: flex; flex-direction: column; gap: 10px; }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background-color: #fff;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        /* Style untuk menonaktifkan klik pada label saat input disabled */
+        input[type="radio"]:disabled + .option-label {
+            cursor: default;
+        }
+        input[type="radio"]:disabled + .option-label:hover {
+            border-color: #e5e7eb; /* Mengembalikan border ke normal */
+            background-color: #fff; /* Mengembalikan background ke normal */
+        }
+        input[type="radio"]:checked:disabled + .option-label {
+            background-color: var(--accent-color);
+            border-color: var(--primary-color);
+        }
+        
+        input[type="radio"] { position: absolute; opacity: 0; cursor: pointer; }
+
+        input[type="radio"]:checked + .option-label {
+            background-color: var(--accent-color);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary-color);
+            background-color: #f9fafb;
+        }
+
+        .circle {
+            height: 20px;
+            width: 20px;
+            border: 2px solid #9ca3af;
+            border-radius: 50%;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        input[type="radio"]:checked + .option-label .circle {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            box-shadow: inset 0 0 0 4px white;
+        }
+
+        /* Style Hasil Benar/Salah */
+        .correct-answer {
+            border-color: var(--success-color) !important;
+            background-color: #d1fae5 !important;
+        }
+        
+        .wrong-answer {
+            border-color: var(--error-color) !important;
+            background-color: #fee2e2 !important;
+        }
+
+        /* Popup Hasil */
+        #result-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .result-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .score-title { font-size: 1.5rem; margin-bottom: 15px; color: var(--text-color); }
+        
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 15px rgba(37, 99, 235, 0.3);
+        }
+        
+        .score-details { display: flex; justify-content: space-around; margin-bottom: 25px; }
+        .detail-item span { display: block; font-size: 1.2rem; font-weight: bold; }
+        .text-green { color: var(--success-color); }
+        .text-red { color: var(--error-color); }
+
+        /* Tombol Aksi */
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            transition: transform 0.1s;
+        }
+        
+        .btn:active { transform: scale(0.95); }
+
+        .close-btn { 
+            background-color: #e5e7eb; 
+            color: var(--text-color); 
+        }
+        .close-btn:hover { background-color: #d1d5db; }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 15px 0 15px; /* Sesuaikan margin untuk dua tombol di bawah form */
+            transition: background 0.3s, opacity 0.3s;
+        }
+        .submit-btn:hover { background-color: #1e40af; }
+
+        .restart-btn {
+            background-color: var(--success-color) !important;
+        }
+        .restart-btn:hover {
+            background-color: #059669 !important;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            h1 { font-size: 1.5rem; }
+            .question-card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Kuis Kewirausahaan</h1>
+        <p class="subtitle">Jawab 40 Soal. Klik "Lihat Hasil" di bawah untuk melihat skor.</p>
+    </header>
+
+    <form id="quizForm">
+        <div class="question-card" id="card-q1">
+            <p class="question-text">1. Undang-undang NO. 30 tahun 2000 membahas tentang …</p>
+            <div class="options">
+                <input type="radio" name="q1" value="A" id="q1a"><label for="q1a" class="option-label"><span class="circle"></span>Rahasia dagang</label>
+                <input type="radio" name="q1" value="B" id="q1b"><label for="q1b" class="option-label"><span class="circle"></span>Merek</label>
+                <input type="radio" name="q1" value="C" id="q1c"><label for="q1c" class="option-label"><span class="circle"></span>Hak Paten</label>
+                <input type="radio" name="q1" value="D" id="q1d"><label for="q1d" class="option-label"><span class="circle"></span>Paten</label>
+                <input type="radio" name="q1" value="E" id="q1e"><label for="q1e" class="option-label"><span class="circle"></span>Kepabean</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q2">
+            <p class="question-text">2. Inti dari strategi pemasaran yang dilakukan oleh perusahaan adalah …</p>
+            <div class="options">
+                <input type="radio" name="q2" value="A" id="q2a"><label for="q2a" class="option-label"><span class="circle"></span>Bauran produksi</label>
+                <input type="radio" name="q2" value="B" id="q2b"><label for="q2b" class="option-label"><span class="circle"></span>Marketing mix</label>
+                <input type="radio" name="q2" value="C" id="q2c"><label for="q2c" class="option-label"><span class="circle"></span>Segementting</label>
+                <input type="radio" name="q2" value="D" id="q2d"><label for="q2d" class="option-label"><span class="circle"></span>Targeting</label>
+                <input type="radio" name="q2" value="E" id="q2e"><label for="q2e" class="option-label"><span class="circle"></span>Positioning</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q3">
+            <p class="question-text">3. Langkah-langkah dalam pengembangan produk baru terdiri atas 5 langkah yaitu …</p>
+            <div class="options">
+                <input type="radio" name="q3" value="A" id="q3a"><label for="q3a" class="option-label"><span class="circle"></span>Pencarian gagasan, seleksi produk, produksi massal, desain produk pendahuluan, pengujian</label>
+                <input type="radio" name="q3" value="B" id="q3b"><label for="q3b" class="option-label"><span class="circle"></span>Seleksi produk, promosi, produksi massal, desain produk pendahuluan, pencarian gagasan</label>
+                <input type="radio" name="q3" value="C" id="q3c"><label for="q3c" class="option-label"><span class="circle"></span>Pencarian gagasan, seleksi produk, desain produk pendahuluan, pengujian, desain akhir</label>
+                <input type="radio" name="q3" value="D" id="q3d"><label for="q3d" class="option-label"><span class="circle"></span>Desain akhir, desain produk pendahuluan, promosi, produksi massal, produksi bertahap</label>
+                <input type="radio" name="q3" value="E" id="q3e"><label for="q3e" class="option-label"><span class="circle"></span>Produksi bertahap, promosi, produksi massal, desain produk pendahuluan, pencarian gagasan</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q4">
+            <p class="question-text">4. Contoh inovasi penjualan suatu produk, dimana pengiriman barang dilakukan secara langsung seperti …</p>
+            <div class="options">
+                <input type="radio" name="q4" value="A" id="q4a"><label for="q4a" class="option-label"><span class="circle"></span>Penjualan secara online, melalui pemesanan lewat telepon dan melalui TV</label>
+                <input type="radio" name="q4" value="B" id="q4b"><label for="q4b" class="option-label"><span class="circle"></span>Penjualan secara online, melalui distributor dan agen</label>
+                <input type="radio" name="q4" value="C" id="q4c"><label for="q4c" class="option-label"><span class="circle"></span>Penjualan melalui TV, para sales, dan distributor</label>
+                <input type="radio" name="q4" value="D" id="q4d"><label for="q4d" class="option-label"><span class="circle"></span>Penjualan melalui distributor besar dan kecil</label>
+                <input type="radio" name="q4" value="E" id="q4e"><label for="q4e" class="option-label"><span class="circle"></span>Penjualan melalui surat kabar, tabloid dan lain-lain</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q5">
+            <p class="question-text">5. Iklan yang berupa teks link yang cara kerjanya adalah dengan menganalisa halaman website anda secara berkelanjutan disebut iklan …</p>
+            <div class="options">
+                <input type="radio" name="q5" value="A" id="q5a"><label for="q5a" class="option-label"><span class="circle"></span>Iklan daftar local</label>
+                <input type="radio" name="q5" value="B" id="q5b"><label for="q5b" class="option-label"><span class="circle"></span>Iklan konten</label>
+                <input type="radio" name="q5" value="C" id="q5c"><label for="q5c" class="option-label"><span class="circle"></span>Iklan direktori online</label>
+                <input type="radio" name="q5" value="D" id="q5d"><label for="q5d" class="option-label"><span class="circle"></span>Iklan kontekstual</label>
+                <input type="radio" name="q5" value="E" id="q5e"><label for="q5e" class="option-label"><span class="circle"></span>Iklan link</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q6">
+            <p class="question-text">6. Kesempatan bagi seseorang atau sekelompok orang untuk membuka suatu usaha agar mendapatkan keuntungan sesuai dengan tujuan disebut …</p>
+            <div class="options">
+                <input type="radio" name="q6" value="A" id="q6a"><label for="q6a" class="option-label"><span class="circle"></span>Peluang untung</label>
+                <input type="radio" name="q6" value="B" id="q6b"><label for="q6b" class="option-label"><span class="circle"></span>Peluang usaha</label>
+                <input type="radio" name="q6" value="C" id="q6c"><label for="q6c" class="option-label"><span class="circle"></span>Kesempatan usaha</label>
+                <input type="radio" name="q6" value="D" id="q6d"><label for="q6d" class="option-label"><span class="circle"></span>Kesempatan bisnis</label>
+                <input type="radio" name="q6" value="E" id="q6e"><label for="q6e" class="option-label"><span class="circle"></span>Keuntungan bisnis</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q7">
+            <p class="question-text">7. Sebuah proposal usaha harus bersifat …</p>
+            <div class="options">
+                <input type="radio" name="q7" value="A" id="q7a"><label for="q7a" class="option-label"><span class="circle"></span>Asli</label>
+                <input type="radio" name="q7" value="B" id="q7b"><label for="q7b" class="option-label"><span class="circle"></span>Realistis</label>
+                <input type="radio" name="q7" value="C" id="q7c"><label for="q7c" class="option-label"><span class="circle"></span>Duplikatif</label>
+                <input type="radio" name="q7" value="D" id="q7d"><label for="q7d" class="option-label"><span class="circle"></span>Aplikatif</label>
+                <input type="radio" name="q7" value="E" id="q7e"><label for="q7e" class="option-label"><span class="circle"></span>Asli dan realistis</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q8">
+            <p class="question-text">8. Pendahuluan dalam proposal berisi …</p>
+            <div class="options">
+                <input type="radio" name="q8" value="A" id="q8a"><label for="q8a" class="option-label"><span class="circle"></span>Penjadwalan kegiatan</label>
+                <input type="radio" name="q8" value="B" id="q8b"><label for="q8b" class="option-label"><span class="circle"></span>Informasi usaha</label>
+                <input type="radio" name="q8" value="C" id="q8c"><label for="q8c" class="option-label"><span class="circle"></span>Kriteria pelanggan</label>
+                <input type="radio" name="q8" value="D" id="q8d"><label for="q8d" class="option-label"><span class="circle"></span>Biodata perusahaan</label>
+                <input type="radio" name="q8" value="E" id="q8e"><label for="q8e" class="option-label"><span class="circle"></span>Latar belakang</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q9">
+            <p class="question-text">9. Biaya yang digunakan untuk modal peralatan dan alat bantu serta biaya produksi setiap unit disebut biaya …</p>
+            <div class="options">
+                <input type="radio" name="q9" value="A" id="q9a"><label for="q9a" class="option-label"><span class="circle"></span>Pengembangan</label>
+                <input type="radio" name="q9" value="B" id="q9b"><label for="q9b" class="option-label"><span class="circle"></span>Tenaga kerja</label>
+                <input type="radio" name="q9" value="C" id="q9c"><label for="q9c" class="option-label"><span class="circle"></span>Variabel</label>
+                <input type="radio" name="q9" value="D" id="q9d"><label for="q9d" class="option-label"><span class="circle"></span>Produksi</label>
+                <input type="radio" name="q9" value="E" id="q9e"><label for="q9e" class="option-label"><span class="circle"></span>Bahan mentah</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q10">
+            <p class="question-text">10. Industri rumah tangga yang memproduksi dodol buah suatu ketika memperoleh produk dengan karakteristik tekstur yang lembek dan cepat berjamur. Kesalahan yang terjadi adalah pada proses ...</p>
+            <div class="options">
+                <input type="radio" name="q10" value="A" id="q10a"><label for="q10a" class="option-label"><span class="circle"></span>Penimbangan bahan</label>
+                <input type="radio" name="q10" value="B" id="q10b"><label for="q10b" class="option-label"><span class="circle"></span>Pencampuran bahan</label>
+                <input type="radio" name="q10" value="C" id="q10c"><label for="q10c" class="option-label"><span class="circle"></span>Pemasakan adonan</label>
+                <input type="radio" name="q10" value="D" id="q10d"><label for="q10d" class="option-label"><span class="circle"></span>Pengangkatan adonan</label>
+                <input type="radio" name="q10" value="E" id="q10e"><label for="q10e" class="option-label"><span class="circle"></span>Pengemasan produk</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q11">
+            <p class="question-text">11. Simbol khusus sebagai penanda bahwa yang dipublikasikan tersebut milik orang lain adalah …</p>
+            <div class="options">
+                <input type="radio" name="q11" value="A" id="q11a"><label for="q11a" class="option-label"><span class="circle"></span>Trade mark</label>
+                <input type="radio" name="q11" value="B" id="q11b"><label for="q11b" class="option-label"><span class="circle"></span>Servis mark</label>
+                <input type="radio" name="q11" value="C" id="q11c"><label for="q11c" class="option-label"><span class="circle"></span>Registered mark</label>
+                <input type="radio" name="q11" value="D" id="q11d"><label for="q11d" class="option-label"><span class="circle"></span>Registered</label>
+                <input type="radio" name="q11" value="E" id="q11e"><label for="q11e" class="option-label"><span class="circle"></span>Copyright</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q12">
+            <p class="question-text">12. Perusahaan yang menggunakan proses produksi terus-menerus di dalam usahanya sudah pasti memiliki urutan-urutan yang dimulai dari …</p>
+            <div class="options">
+                <input type="radio" name="q12" value="A" id="q12a"><label for="q12a" class="option-label"><span class="circle"></span>Bahan mentah sampai proses produksi akhir</label>
+                <input type="radio" name="q12" value="B" id="q12b"><label for="q12b" class="option-label"><span class="circle"></span>Bahan mentah sampai proses produksi awal</label>
+                <input type="radio" name="q12" value="C" id="q12c"><label for="q12c" class="option-label"><span class="circle"></span>Bahan alam sampai proses produksi akhir</label>
+                <input type="radio" name="q12" value="D" id="q12d"><label for="q12d" class="option-label"><span class="circle"></span>Bahan jadi sampai dengan menjadi produksi akhir</label>
+                <input type="radio" name="q12" value="E" id="q12e"><label for="q12e" class="option-label"><span class="circle"></span>Bahan baku sampai dengan produksi awal</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q13">
+            <p class="question-text">13. Penjadwalan yang menetapkan waktu produk akan digunakan atau dipasarkan adalah …</p>
+            <div class="options">
+                <input type="radio" name="q13" value="A" id="q13a"><label for="q13a" class="option-label"><span class="circle"></span>Backstreet</label>
+                <input type="radio" name="q13" value="B" id="q13b"><label for="q13b" class="option-label"><span class="circle"></span>Backward</label>
+                <input type="radio" name="q13" value="C" id="q13c"><label for="q13c" class="option-label"><span class="circle"></span>Forward</label>
+                <input type="radio" name="q13" value="D" id="q13d"><label for="q13d" class="option-label"><span class="circle"></span>Akward</label>
+                <input type="radio" name="q13" value="E" id="q13e"><label for="q13e" class="option-label"><span class="circle"></span>Intime</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q14">
+            <p class="question-text">14. Promosi apa yang sebaiknya digunakan untuk memperluas penjualan tersebut …</p>
+            <div class="options">
+                <input type="radio" name="q14" value="A" id="q14a"><label for="q14a" class="option-label"><span class="circle"></span>Penjualan langsung</label>
+                <input type="radio" name="q14" value="B" id="q14b"><label for="q14b" class="option-label"><span class="circle"></span>Penjualan online</label>
+                <input type="radio" name="q14" value="C" id="q14c"><label for="q14c" class="option-label"><span class="circle"></span>Penjualan door to door</label>
+                <input type="radio" name="q14" value="D" id="q14d"><label for="q14d" class="option-label"><span class="circle"></span>Penjualan pesanan</label>
+                <input type="radio" name="q14" value="E" id="q14e"><label for="q14e" class="option-label"><span class="circle"></span>Penjualan face to face</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q15">
+            <p class="question-text">15. Pengujian dengan cara membuat prototipe yang merupakan approximation (perkiraan) produk akhir adalah…</p>
+            <div class="options">
+                <input type="radio" name="q15" value="A" id="q15a"><label for="q15a" class="option-label"><span class="circle"></span>Technical testing (pengujian teknis)</label>
+                <input type="radio" name="q15" value="B" id="q15b"><label for="q15b" class="option-label"><span class="circle"></span>Pengujian preferensi</label>
+                <input type="radio" name="q15" value="C" id="q15c"><label for="q15c" class="option-label"><span class="circle"></span>Pengujian kepuasan</label>
+                <input type="radio" name="q15" value="D" id="q15d"><label for="q15d" class="option-label"><span class="circle"></span>Pengujian pasar</label>
+                <input type="radio" name="q15" value="E" id="q15e"><label for="q15e" class="option-label"><span class="circle"></span>Test markets</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q16">
+            <p class="question-text">16. Media promosi berikut ini yang tidak termasuk kedalam klasifikasi pamphlet adalah …</p>
+            <div class="options">
+                <input type="radio" name="q16" value="A" id="q16a"><label for="q16a" class="option-label"><span class="circle"></span>Booklet</label>
+                <input type="radio" name="q16" value="B" id="q16b"><label for="q16b" class="option-label"><span class="circle"></span>Katalog</label>
+                <input type="radio" name="q16" value="C" id="q16c"><label for="q16c" class="option-label"><span class="circle"></span>Kartu nama</label>
+                <input type="radio" name="q16" value="D" id="q16d"><label for="q16d" class="option-label"><span class="circle"></span>Flyer</label>
+                <input type="radio" name="q16" value="E" id="q16e"><label for="q16e" class="option-label"><span class="circle"></span>Poster</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q17">
+            <p class="question-text">17. Salah satu perencanaan yang berkaitan dengan kapan produksi dimulai dan kapan produksi diakhiri termasuk dalam pengendalian …</p>
+            <div class="options">
+                <input type="radio" name="q17" value="A" id="q17a"><label for="q17a" class="option-label"><span class="circle"></span>Tenaga kerja</label>
+                <input type="radio" name="q17" value="B" id="q17b"><label for="q17b" class="option-label"><span class="circle"></span>Bahan baku</label>
+                <input type="radio" name="q17" value="C" id="q17c"><label for="q17c" class="option-label"><span class="circle"></span>Kualitas</label>
+                <input type="radio" name="q17" value="D" id="q17d"><label for="q17d" class="option-label"><span class="circle"></span>Proses produksi</label>
+                <input type="radio" name="q17" value="E" id="q17e"><label for="q17e" class="option-label"><span class="circle"></span>Biaya produksi</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q18">
+            <p class="question-text">18. Menyediakan produk atau jasa layanan yang sudah sesuai standar yang sudah ditetapkan merupakan peran dari pihak …</p>
+            <div class="options">
+                <input type="radio" name="q18" value="A" id="q18a"><label for="q18a" class="option-label"><span class="circle"></span>Pemerintah</label>
+                <input type="radio" name="q18" value="B" id="q18b"><label for="q18b" class="option-label"><span class="circle"></span>Perusahaan</label>
+                <input type="radio" name="q18" value="C" id="q18c"><label for="q18c" class="option-label"><span class="circle"></span>Distributor</label>
+                <input type="radio" name="q18" value="D" id="q18d"><label for="q18d" class="option-label"><span class="circle"></span>Pemasar</label>
+                <input type="radio" name="q18" value="E" id="q18e"><label for="q18e" class="option-label"><span class="circle"></span>Produsen</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q19">
+            <p class="question-text">19. Proses standardisasi dimana produksi merupakan jalan yang menetapkan operasi berupa operasi urutan, pusat-pusat kerja, standar dan peralatan adalah …</p>
+            <div class="options">
+                <input type="radio" name="q19" value="A" id="q19a"><label for="q19a" class="option-label"><span class="circle"></span>Perencanaan produk</label>
+                <input type="radio" name="q19" value="B" id="q19b"><label for="q19b" class="option-label"><span class="circle"></span>Pengujian</label>
+                <input type="radio" name="q19" value="C" id="q19c"><label for="q19c" class="option-label"><span class="circle"></span>Rute produksi</label>
+                <input type="radio" name="q19" value="D" id="q19d"><label for="q19d" class="option-label"><span class="circle"></span>Proses rencana</label>
+                <input type="radio" name="q19" value="E" id="q19e"><label for="q19e" class="option-label"><span class="circle"></span>Perencanaan produksi</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q20">
+            <p class="question-text">20. Ketika target ini bisa dicapai atau terlampaui, maka produksi massal bisa disebut berhasil, yang menyebabkan produksi massal sangat efektif dibandingkan dengan produksi satuan adalah …</p>
+            <div class="options">
+                <input type="radio" name="q20" value="A" id="q20a"><label for="q20a" class="option-label"><span class="circle"></span>Biaya rendah dan produksi banyak</label>
+                <input type="radio" name="q20" value="B" id="q20b"><label for="q20b" class="option-label"><span class="circle"></span>Biaya sedang dan produksi sedang</label>
+                <input type="radio" name="q20" value="C" id="q20c"><label for="q20c" class="option-label"><span class="circle"></span>Biaya tinggi dan produksi tinggi</label>
+                <input type="radio" name="q20" value="D" id="q20d"><label for="q20d" class="option-label"><span class="circle"></span>Biaya sedang dan produksi tinggi</label>
+                <input type="radio" name="q20" value="E" id="q20e"><label for="q20e" class="option-label"><span class="circle"></span>Biaya rendah dan produksi rendah</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q21">
+            <p class="question-text">21. Jika suatu produk memiliki kemasan seperti gambar di bawah ini, hal ini termasuk penerapan fungsi kemasan sebagai …</p>
+            <img src="IMAGE/WhatsApp Image 2025-12-05 at 08.11.28_20e38bae.jpg" alt="Gambar Fragile" class="question-image">
+            <div class="options">
+                <input type="radio" name="q21" value="A" id="q21a"><label for="q21a" class="option-label"><span class="circle"></span>Physical production</label>
+                <input type="radio" name="q21" value="B" id="q21b"><label for="q21b" class="option-label"><span class="circle"></span>Barrier Protection</label>
+                <input type="radio" name="q21" value="C" id="q21c"><label for="q21c" class="option-label"><span class="circle"></span>Reducing theft</label>
+                <input type="radio" name="q21" value="D" id="q21d"><label for="q21d" class="option-label"><span class="circle"></span>Convenience</label>
+                <input type="radio" name="q21" value="E" id="q21e"><label for="q21e" class="option-label"><span class="circle"></span>Marketing</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q22">
+            <p class="question-text">22. Untuk meningkatkan penjualan dalam waktu singkat, kegiatan strategi promosi yang dapat dilakukan adalah …</p>
+            <div class="options">
+                <input type="radio" name="q22" value="A" id="q22a"><label for="q22a" class="option-label"><span class="circle"></span>Iklan</label>
+                <input type="radio" name="q22" value="B" id="q22b"><label for="q22b" class="option-label"><span class="circle"></span>Publisitas</label>
+                <input type="radio" name="q22" value="C" id="q22c"><label for="q22c" class="option-label"><span class="circle"></span>Penjualan pribadi</label>
+                <input type="radio" name="q22" value="D" id="q22d"><label for="q22d" class="option-label"><span class="circle"></span>Pemasaran langsung</label>
+                <input type="radio" name="q22" value="E" id="q22e"><label for="q22e" class="option-label"><span class="circle"></span>Promosi penjualan</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q23">
+            <p class="question-text">23. Segmentasi pasar dengan dasar pembagian usia, jenis kelamin, tingkat ekonomi, dan tingkat pendidikan termasuk segmentasi …</p>
+            <div class="options">
+                <input type="radio" name="q23" value="A" id="q23a"><label for="q23a" class="option-label"><span class="circle"></span>Segmentasi pasar geografi</label>
+                <input type="radio" name="q23" value="B" id="q23b"><label for="q23b" class="option-label"><span class="circle"></span>Segementasi pasar psikografi</label>
+                <input type="radio" name="q23" value="C" id="q23c"><label for="q23c" class="option-label"><span class="circle"></span>Segmentasi pasar demografi</label>
+                <input type="radio" name="q23" value="D" id="q23d"><label for="q23d" class="option-label"><span class="circle"></span>Segmentasi pasar sociocultural</label>
+                <input type="radio" name="q23" value="E" id="q23e"><label for="q23e" class="option-label"><span class="circle"></span>Segmentasi pasar hybrid</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q24">
+            <p class="question-text">24. Dalam prosesor tersebut terdapat tulisan Core i7 8th Gen. Jika diteliti dengan seksama informasi yang ingin disampaikan dalam tulisan tesebut adalah …</p>
+            <img src="IMAGE/WhatsApp Image 2025-12-05 at 08.11.28_a264efdb.jpg" alt="Gambar Intel Core" class="question-image">
+            <div class="options">
+                <input type="radio" name="q24" value="A" id="q24a"><label for="q24a" class="option-label"><span class="circle"></span>Versi prosesor dan teknologi yang diusung</label>
+                <input type="radio" name="q24" value="B" id="q24b"><label for="q24b" class="option-label"><span class="circle"></span>Logo Perusahaan</label>
+                <input type="radio" name="q24" value="C" id="q24c"><label for="q24c" class="option-label"><span class="circle"></span>Kecepatan CPU</label>
+                <input type="radio" name="q24" value="D" id="q24d"><label for="q24d" class="option-label"><span class="circle"></span>Jenis Prosesor</label>
+                <input type="radio" name="q24" value="E" id="q24e"><label for="q24e" class="option-label"><span class="circle"></span>Jumlah core</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q25">
+            <p class="question-text">25. Proposal usaha mencakup dua hal utama yaitu …</p>
+            <div class="options">
+                <input type="radio" name="q25" value="A" id="q25a"><label for="q25a" class="option-label"><span class="circle"></span>Fungsi dan rencana</label>
+                <input type="radio" name="q25" value="B" id="q25b"><label for="q25b" class="option-label"><span class="circle"></span>Strategi dan fungsi</label>
+                <input type="radio" name="q25" value="C" id="q25c"><label for="q25c" class="option-label"><span class="circle"></span>Strategi dan sasaran</label>
+                <input type="radio" name="q25" value="D" id="q25d"><label for="q25d" class="option-label"><span class="circle"></span>Sasaran dan fungsi</label>
+                <input type="radio" name="q25" value="E" id="q25e"><label for="q25e" class="option-label"><span class="circle"></span>Rencana dan fungsi</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q26">
+            <p class="question-text">26. Jika perusahaan akan memproduksi dan menjual lebih dari satu jenis produk, aspek yang tidak terdapat didalamnya adalah …</p>
+            <div class="options">
+                <input type="radio" name="q26" value="A" id="q26a"><label for="q26a" class="option-label"><span class="circle"></span>Jenis produk</label>
+                <input type="radio" name="q26" value="B" id="q26b"><label for="q26b" class="option-label"><span class="circle"></span>Cara</label>
+                <input type="radio" name="q26" value="C" id="q26c"><label for="q26c" class="option-label"><span class="circle"></span>Tempat</label>
+                <input type="radio" name="q26" value="D" id="q26d"><label for="q26d" class="option-label"><span class="circle"></span>Kombinasi produk</label>
+                <input type="radio" name="q26" value="E" id="q26e"><label for="q26e" class="option-label"><span class="circle"></span>Pemasaran</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q27">
+            <p class="question-text">27. Karaktersitik prototipe sebagai produk tester sesuai dengan pernyataan prototype sebagai …</p>
+            <div class="options">
+                <input type="radio" name="q27" value="A" id="q27a"><label for="q27a" class="option-label"><span class="circle"></span>Basic model</label>
+                <input type="radio" name="q27" value="B" id="q27b"><label for="q27b" class="option-label"><span class="circle"></span>New prototype</label>
+                <input type="radio" name="q27" value="C" id="q27c"><label for="q27c" class="option-label"><span class="circle"></span>Prototype By Order</label>
+                <input type="radio" name="q27" value="D" id="q27d"><label for="q27d" class="option-label"><span class="circle"></span>Prototype By Research</label>
+                <input type="radio" name="q27" value="E" id="q27e"><label for="q27e" class="option-label"><span class="circle"></span>Sutainable prototipe</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q28">
+            <p class="question-text">28. Kegiatan pengabungan dua buah bagian atau lebih sehingga membentuk produk jadi disebut kegiatan …</p>
+            <div class="options">
+                <input type="radio" name="q28" value="A" id="q28a"><label for="q28a" class="option-label"><span class="circle"></span>Pemasaran</label>
+                <input type="radio" name="q28" value="B" id="q28b"><label for="q28b" class="option-label"><span class="circle"></span>Produksi</label>
+                <input type="radio" name="q28" value="C" id="q28c"><label for="q28c" class="option-label"><span class="circle"></span>Pengujian</label>
+                <input type="radio" name="q28" value="D" id="q28d"><label for="q28d" class="option-label"><span class="circle"></span>Perencanaan</label>
+                <input type="radio" name="q28" value="E" id="q28e"><label for="q28e" class="option-label"><span class="circle"></span>Perakitan</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q29">
+            <p class="question-text">29. Selain menyiapkan modal namun dia juga harus memperhatikan para pesaingnya. Rini harus memperhatikan …</p>
+            <div class="options">
+                <input type="radio" name="q29" value="A" id="q29a"><label for="q29a" class="option-label"><span class="circle"></span>Strategi bersaing</label>
+                <input type="radio" name="q29" value="B" id="q29b"><label for="q29b" class="option-label"><span class="circle"></span>Segmen pasar</label>
+                <input type="radio" name="q29" value="C" id="q29c"><label for="q29c" class="option-label"><span class="circle"></span>Perkembangan teknologi</label>
+                <input type="radio" name="q29" value="D" id="q29d"><label for="q29d" class="option-label"><span class="circle"></span>Perencanaan platform produk</label>
+                <input type="radio" name="q29" value="E" id="q29e"><label for="q29e" class="option-label"><span class="circle"></span>Evaluasi peluang produk baru</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q30">
+            <p class="question-text">30. Berikut ini yang bukan bentuk-bentuk promosi adalah …</p>
+            <div class="options">
+                <input type="radio" name="q30" value="A" id="q30a"><label for="q30a" class="option-label"><span class="circle"></span>Story telling</label>
+                <input type="radio" name="q30" value="B" id="q30b"><label for="q30b" class="option-label"><span class="circle"></span>Advertensi</label>
+                <input type="radio" name="q30" value="C" id="q30c"><label for="q30c" class="option-label"><span class="circle"></span>Personal selling</label>
+                <input type="radio" name="q30" value="D" id="q30d"><label for="q30d" class="option-label"><span class="circle"></span>Sales promotion</label>
+                <input type="radio" name="q30" value="E" id="q30e"><label for="q30e" class="option-label"><span class="circle"></span>Publicity</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q31">
+            <p class="question-text">31. Calon konsumen yakin bahwa suatu produk memiliki kwalitas dan kompetensi yang baik dengan menggunakan...</p>
+            <div class="options">
+                <input type="radio" name="q31" value="A" id="q31a"><label for="q31a" class="option-label"><span class="circle"></span>Standardisasi</label>
+                <input type="radio" name="q31" value="B" id="q31b"><label for="q31b" class="option-label"><span class="circle"></span>Dasar ilmiah</label>
+                <input type="radio" name="q31" value="C" id="q31c"><label for="q31c" class="option-label"><span class="circle"></span>Dasar nonnilmiah</label>
+                <input type="radio" name="q31" value="D" id="q31d"><label for="q31d" class="option-label"><span class="circle"></span>Spesifikasi produk</label>
+                <input type="radio" name="q31" value="E" id="q31e"><label for="q31e" class="option-label"><span class="circle"></span>Dasar pengujian produk</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q32">
+            <p class="question-text">32. Dalam penentuan logo dan moto perusahaan hal yang harus dipertimbangkan adalah …</p>
+            <div class="options">
+                <input type="radio" name="q32" value="A" id="q32a"><label for="q32a" class="option-label"><span class="circle"></span>Harus mudah diingat</label>
+                <input type="radio" name="q32" value="B" id="q32b"><label for="q32b" class="option-label"><span class="circle"></span>Harus berwarna</label>
+                <input type="radio" name="q32" value="C" id="q32c"><label for="q32c" class="option-label"><span class="circle"></span>Bersifat konfleks</label>
+                <input type="radio" name="q32" value="D" id="q32d"><label for="q32d" class="option-label"><span class="circle"></span>Dibuat dengan kalimat padat</label>
+                <input type="radio" name="q32" value="E" id="q32e"><label for="q32e" class="option-label"><span class="circle"></span>Dibuat secara sederhana</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q33">
+            <p class="question-text">33. Pengujian untuk menetapkan elemen pemasaran dan membuat taksiran penjualan dari produk baru ...</p>
+            <div class="options">
+                <input type="radio" name="q33" value="A" id="q33a"><label for="q33a" class="option-label"><span class="circle"></span>Preperensi dan kepuasaan</label>
+                <input type="radio" name="q33" value="B" id="q33b"><label for="q33b" class="option-label"><span class="circle"></span>Pasar simulasi</label>
+                <input type="radio" name="q33" value="C" id="q33c"><label for="q33c" class="option-label"><span class="circle"></span>Pelayanan</label>
+                <input type="radio" name="q33" value="D" id="q33d"><label for="q33d" class="option-label"><span class="circle"></span>Teknis</label>
+                <input type="radio" name="q33" value="E" id="q33e"><label for="q33e" class="option-label"><span class="circle"></span>Pasar</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q34">
+            <p class="question-text">34. Bentuk tahapan dengan melakukan wawancara kepada target segmen pasar untuk mendapatkan pemahaman terhadap sikap konsumen adalah …</p>
+            <div class="options">
+                <input type="radio" name="q34" value="A" id="q34a"><label for="q34a" class="option-label"><span class="circle"></span>Tahap awal</label>
+                <input type="radio" name="q34" value="B" id="q34b"><label for="q34b" class="option-label"><span class="circle"></span>Tahap monitoring</label>
+                <input type="radio" name="q34" value="C" id="q34c"><label for="q34c" class="option-label"><span class="circle"></span>Tahap survey</label>
+                <input type="radio" name="q34" value="D" id="q34d"><label for="q34d" class="option-label"><span class="circle"></span>Tahap analisis</label>
+                <input type="radio" name="q34" value="E" id="q34e"><label for="q34e" class="option-label"><span class="circle"></span>Tahap pembentukan</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q35">
+            <p class="question-text">35. Peluang usaha dalam bidang IT dengan memanfaatkan internet dapat memperoleh penghasilan, yaitu …</p>
+            <div class="options">
+                <input type="radio" name="q35" value="A" id="q35a"><label for="q35a" class="option-label"><span class="circle"></span>Rating</label>
+                <input type="radio" name="q35" value="B" id="q35b"><label for="q35b" class="option-label"><span class="circle"></span>Adsense/advertising</label>
+                <input type="radio" name="q35" value="C" id="q35c"><label for="q35c" class="option-label"><span class="circle"></span>Tidak memikirkan profit</label>
+                <input type="radio" name="q35" value="D" id="q35d"><label for="q35d" class="option-label"><span class="circle"></span>Keuntungan berupa dukungan sosial</label>
+                <input type="radio" name="q35" value="E" id="q35e"><label for="q35e" class="option-label"><span class="circle"></span>Dihitung berdasarkan jumlah download</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q36">
+            <p class="question-text">36. Hasil dari kegiatan produksi yang mempunyai sifat-sifat fisik dan kimia, serta ada jangka waktu antara saat diproduksi dengan saat dikonsumsi disebut …</p>
+            <div class="options">
+                <input type="radio" name="q36" value="A" id="q36a"><label for="q36a" class="option-label"><span class="circle"></span>Jasa</label>
+                <input type="radio" name="q36" value="B" id="q36b"><label for="q36b" class="option-label"><span class="circle"></span>Produksi</label>
+                <input type="radio" name="q36" value="C" id="q36c"><label for="q36c" class="option-label"><span class="circle"></span>Perencanaan produk</label>
+                <input type="radio" name="q36" value="D" id="q36d"><label for="q36d" class="option-label"><span class="circle"></span>Barang</label>
+                <input type="radio" name="q36" value="E" id="q36e"><label for="q36e" class="option-label"><span class="circle"></span>Pangan</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q37">
+            <p class="question-text">37. Berdasarkan kasus kelangkaan BBM, sumber usaha dapat berasal dari …</p>
+            <div class="options">
+                <input type="radio" name="q37" value="A" id="q37a"><label for="q37a" class="option-label"><span class="circle"></span>Pengalaman</label>
+                <input type="radio" name="q37" value="B" id="q37b"><label for="q37b" class="option-label"><span class="circle"></span>Wawasan dan pengetahuan</label>
+                <input type="radio" name="q37" value="C" id="q37c"><label for="q37c" class="option-label"><span class="circle"></span>Keahlian diri sendiri</label>
+                <input type="radio" name="q37" value="D" id="q37d"><label for="q37d" class="option-label"><span class="circle"></span>Fenomena sekitar</label>
+                <input type="radio" name="q37" value="E" id="q37e"><label for="q37e" class="option-label"><span class="circle"></span>Permintaan pasar</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q38">
+            <p class="question-text">38. Media interaktif internet merupakan komponen utama sehingga media interaktif biasa disebut sebagai pemasaran …</p>
+            <div class="options">
+                <input type="radio" name="q38" value="A" id="q38a"><label for="q38a" class="option-label"><span class="circle"></span>Langsung</label>
+                <input type="radio" name="q38" value="B" id="q38b"><label for="q38b" class="option-label"><span class="circle"></span>Tidak langsung</label>
+                <input type="radio" name="q38" value="C" id="q38c"><label for="q38c" class="option-label"><span class="circle"></span>Face to face</label>
+                <input type="radio" name="q38" value="D" id="q38d"><label for="q38d" class="option-label"><span class="circle"></span>Offline</label>
+                <input type="radio" name="q38" value="E" id="q38e"><label for="q38e" class="option-label"><span class="circle"></span>Online</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q39">
+            <p class="question-text">39. Alat yang harus digunakan dalam proses pembuatan permen adalah (1. Tutup muka, 2. Masker, 3. Sarung tangan plastik, 4. Sarung tangan kain, 5. Sepatu boot, 6. Sandal jepit, 7. Celemek) ...</p>
+            <div class="options">
+                <input type="radio" name="q39" value="A" id="q39a"><label for="q39a" class="option-label"><span class="circle"></span>1, 2, 4, 7</label>
+                <input type="radio" name="q39" value="B" id="q39b"><label for="q39b" class="option-label"><span class="circle"></span>1, 2, 3, 7</label>
+                <input type="radio" name="q39" value="C" id="q39c"><label for="q39c" class="option-label"><span class="circle"></span>1, 2, 5, 7</label>
+                <input type="radio" name="q39" value="D" id="q39d"><label for="q39d" class="option-label"><span class="circle"></span>1, 3, 6, 7</label>
+                <input type="radio" name="q39" value="E" id="q39e"><label for="q39e" class="option-label"><span class="circle"></span>2, 4, 5, 7</label>
+            </div>
+        </div>
+
+        <div class="question-card" id="card-q40">
+            <p class="question-text">40. Tahapan perencanaan produksi dengan cara menentukan jalur produk tersebut akan diproses menjadi bahan jadi adalah tahapan …</p>
+            <div class="options">
+                <input type="radio" name="q40" value="A" id="q40a"><label for="q40a" class="option-label"><span class="circle"></span>Evaluating</label>
+                <input type="radio" name="q40" value="B" id="q40b"><label for="q40b" class="option-label"><span class="circle"></span>Routing</label>
+                <input type="radio" name="q40" value="C" id="q40c"><label for="q40c" class="option-label"><span class="circle"></span>Scheduling</label>
+                <input type="radio" name="q40" value="D" id="q40d"><label for="q40d" class="option-label"><span class="circle"></span>Dispatching</label>
+                <input type="radio" name="q40" value="E" id="q40e"><label for="q40e" class="option-label"><span class="circle"></span>Follow Up</label>
+            </div>
+        </div>
+
+        <button type="button" class="submit-btn" id="submitBtn" onclick="checkAnswers()">Lihat Hasil</button>
+        
+        <button type="button" class="submit-btn restart-btn" id="restartQuizBtn" onclick="restartQuiz()" style="display: none;">Coba Lagi</button> 
+        
+    </form>
+</div>
+
+<div id="result-container">
+    <div class="result-box">
+        <h2 class="score-title">Hasil Kuis Anda</h2>
+        <div class="score-circle">
+            <span id="final-score">0</span>
+        </div>
+        <div class="score-details">
+            <div class="detail-item">
+                <span id="correct-count" class="text-green">0</span>
+                <small>Benar</small>
+            </div>
+            <div class="detail-item">
+                <span id="wrong-count" class="text-red">0</span>
+                <small>Salah</small>
+            </div>
+        </div>
+        
+        <div class="result-actions">
+            <button class="btn close-btn" onclick="closeResult()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- KUNCI JAWABAN ---
+    const answerKey = {
+        q1: 'A',  q2: 'B',  q3: 'C',  q4: 'A',  q5: 'B',
+        q6: 'B',  q7: 'B',  q8: 'E',  q9: 'D',  q10: 'D',
+        q11: 'E', q12: 'A', q13: 'B', q14: 'B', q15: 'A',
+        q16: 'E', q17: 'D', q18: 'B', q19: 'C', q20: 'A',
+        q21: 'B', q22: 'E', q23: 'C', q24: 'A', q25: 'C',
+        q26: 'C', q27: 'A', q28: 'E', q29: 'A', q30: 'A',
+        q31: 'A', q32: 'A', q33: 'A', q34: 'C', q35: 'B',
+        q36: 'D', q37: 'D', q38: 'D', q39: 'E', q40: 'B'
+    };
+
+    // Fungsi untuk mengaktifkan atau menonaktifkan semua input
+    function disableInputs(shouldDisable) {
+        let inputs = document.querySelectorAll('#quizForm input[type="radio"]');
+        inputs.forEach(input => {
+            input.disabled = shouldDisable;
+        });
+    }
+
+    function checkAnswers() {
+        let correct = 0;
+        let totalQuestions = 40;
+        let form = document.getElementById('quizForm');
+        
+        for (let i = 1; i <= totalQuestions; i++) {
+            let qName = 'q' + i;
+            let userAnswer = form.elements[qName].value;
+            let card = document.getElementById('card-' + qName);
+            let correctAnswer = answerKey[qName];
+            
+            // Reset style
+            card.classList.remove('correct-answer', 'wrong-answer');
+
+            if (userAnswer === correctAnswer) {
+                correct++;
+                card.classList.add('correct-answer');
+            } else if (userAnswer !== "") {
+                // Tandai jawaban yang salah
+                card.classList.add('wrong-answer');
+            }
+        }
+
+        let wrong = totalQuestions - correct;
+        
+        // Tampilkan hasil
+        document.getElementById('correct-count').textContent = correct;
+        document.getElementById('wrong-count').textContent = wrong;
+        document.getElementById('final-score').textContent = Math.round((correct / totalQuestions) * 100);
+        
+        document.getElementById('result-container').style.display = 'flex';
+
+        // Menonaktifkan input setelah hasil dilihat
+        disableInputs(true); 
+        
+        // Kontrol Visibilitas Tombol di Halaman Utama
+        document.getElementById('submitBtn').style.display = 'none'; // Sembunyikan "Lihat Hasil"
+        document.getElementById('restartQuizBtn').style.display = 'block'; // Tampilkan "Coba Lagi"
+    }
+
+    function closeResult() {
+        document.getElementById('result-container').style.display = 'none';
+        // Tombol "Coba Lagi" di halaman utama akan tetap terlihat.
+    }
+
+    // Fungsi Restart / Coba Lagi
+    function restartQuiz() {
+        // 1. Reset Form (Hapus semua pilihan)
+        document.getElementById('quizForm').reset();
+
+        // 2. Hapus warna hijau/merah pada semua kartu soal
+        let cards = document.querySelectorAll('.question-card');
+        cards.forEach(card => {
+            card.classList.remove('correct-answer', 'wrong-answer');
+        });
+
+        // 3. Tutup Popup Hasil (Jika masih terbuka, meskipun seharusnya sudah tertutup)
+        closeResult();
+
+        // 4. Mengaktifkan kembali input
+        disableInputs(false); 
+
+        // 5. Kontrol Visibilitas Tombol di Halaman Utama
+        document.getElementById('submitBtn').style.display = 'block'; // Tampilkan kembali "Lihat Hasil"
+        document.getElementById('restartQuizBtn').style.display = 'none'; // Sembunyikan "Coba Lagi"
+
+        // 6. Scroll kembali ke paling atas halaman
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
